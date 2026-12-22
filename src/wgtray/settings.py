@@ -4,7 +4,7 @@ from pathlib import Path
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel,
     QCheckBox, QComboBox, QPushButton, QGroupBox,
-    QSpinBox, QStyle
+    QDoubleSpinBox, QStyle
 )
 from PySide6.QtCore import Qt, Signal
 from .config import get_autostart_method, set_autostart
@@ -111,10 +111,11 @@ class SettingsDialog(QDialog):
 
         poll_layout = QHBoxLayout()
         poll_layout.addWidget(QLabel("Poll interval:"))
-        self.poll_spin = QSpinBox()
+        self.poll_spin = QDoubleSpinBox()
+        self.poll_spin.setDecimals(3)
         self.poll_spin.setRange(1, 60)
         self.poll_spin.setSuffix(" sec")
-        self.poll_spin.setValue(self.config.get("poll_interval", 3000) // 1000)
+        self.poll_spin.setValue(self.config.get("poll_interval", 3000) / 1000)
         poll_layout.addWidget(self.poll_spin)
         poll_layout.addStretch()
         adv_layout.addLayout(poll_layout)
@@ -178,5 +179,5 @@ class SettingsDialog(QDialog):
             "default_connection": self.default_combo.currentData(),
             "icon_theme": self.theme_combo.currentData(),
             "monitor_mode": self.monitor_combo.currentData(),
-            "poll_interval": self.poll_spin.value() * 1000,
+            "poll_interval": round(self.poll_spin.value() * 1000),
         }
